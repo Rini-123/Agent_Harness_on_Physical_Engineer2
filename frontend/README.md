@@ -5,10 +5,12 @@ The frontend is a Next.js App Router dashboard skeleton. It presents no benchmar
 ## Current architecture
 
 - `src/app/layout.tsx` owns the document shell, Geist fonts, and metadata.
-- `src/app/page.tsx` is a server-rendered overview. It currently co-locates page composition and small presentational components (`SectionCard`, `EmptyState`) because the dashboard has one page and no interactive state.
+- `src/app/page.tsx` contains the server-rendered dashboard page and its page-level structure, including the dashboard sections.
+- `src/components/dashboard-ui-states.tsx` provides reusable `EmptyState`, `LoadingState`, `ErrorState`, and `PartialDataNotice` components.
+- `src/components/active-section-nav.tsx` provides client-side active-section tracking for the dashboard in-page navigation; its links remain native anchors.
 - `src/app/globals.css` contains shared colors, responsive layout, focus styling, and component presentation.
 - `src/lib/dashboard-state.ts` defines a provisional, generic UI state union. It is independent of backend schemas and is not yet wired to the static page.
-- There is no API client or backend integration. No URL, endpoint, request shape, or response type has been assumed.
+- `src/lib/api-client.ts` provides an unused, backend-independent JSON transport. Its base URL and relative request path must be supplied by a future caller; it defines no endpoints, DTOs, authentication, or backend integration. Its generic response type is a compile-time assertion, not runtime schema validation; HTTP 204 resolves to `undefined`, while other successful responses must contain valid JSON.
 
 ## Dashboard sections
 
@@ -20,7 +22,7 @@ The current page has no runtime data state. Once an API contract is approved, pa
 
 ## API integration prerequisites and open questions
 
-Do not begin integration until Yousuf and Rafi confirm the contract. Yousuf owns architecture and API contract decisions; Rafi owns backend and runtime interfaces.
+Do not begin integration until Yousuf approves the API contract and Rafi confirms backend/runtime behavior. The transport helper is not connected to the dashboard and does not select an environment variable or base URL. No endpoint, DTO, response schema, or authentication method is approved. Track the integration prerequisites in `docs/api-contract-requirements.md`.
 
 **Yousuf — architecture and API contract**
 
