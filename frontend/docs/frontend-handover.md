@@ -56,11 +56,36 @@ The following checks passed during the completion audit on the source tree match
 - `pnpm exec tsc --noEmit` — PASS
 - `pnpm build` — PASS
 
+## Milestone 2 progress (15-18 December 2026)
+
+The following source-level frontend improvements are complete:
+
+- Active-section tracking evaluates all observed sections and selects the visible section nearest the activation line using a stable navigation-order tie-break.
+- Scroll updates are coalesced with `requestAnimationFrame`; pending frames, listeners, and the observer are cleaned up.
+- Responsive run-record field labels and values can shrink and wrap. The list switches to one column when its panel is 340px wide or narrower.
+- Sticky top-bar height and anchor offsets use shared responsive CSS variables, with a 12px gap below the bar.
+- Reduced-motion behavior remains in place.
+
+Validation for these changes:
+
+- `pnpm lint` - PASS
+- `pnpm exec tsc --noEmit` - PASS
+- `pnpm build` - PASS
+- `git diff --check` - PASS
+
+**Browser verification was not performed** because Playwright and browser automation were unavailable in the environment. The requested viewport tests (390x844, 768x1024, 1024x768, and 1440x900) and field-list container-width tests (320px, 340px, and 360px) remain pending. The items above are implementation and command-validation results, not browser-tested results.
+
+API integration remains blocked pending Yousuf's API contract approval and Rafi's runtime/API confirmation.
+
 ## Merge record
 
 - **Pull request:** [#2](https://github.com/superscienceandtech/Agent_Harness_on_Physical_Engineer2/pull/2)
 - **Status:** Merged into `main`
 - **Merge commit:** `29bcf82a5f5c8ead6366f03874252e96fed21b15`
+
+- **Pull request:** [#3](https://github.com/superscienceandtech/Agent_Harness_on_Physical_Engineer2/pull/3)
+- **Status:** Merged into `main`
+- **Merge commit:** `915cf3994514339afa0a165210fc86a435d9589b`
 
 ## Pending approvals
 
