@@ -60,6 +60,35 @@ describe("ExperimentDashboard", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("contains dialog focus, closes with Escape, and restores focus to its trigger", async () => {
+    const user = userEvent.setup();
+    render(
+      <ExperimentDashboard
+        dataState={{ status: "success", data: demoExperiments }}
+      />,
+    );
+
+    const trigger = screen.getByRole("button", {
+      name: "View details for EXP-101",
+    });
+    await user.click(trigger);
+
+    const dialog = screen.getByRole("dialog", { name: "Vision baseline" });
+    const closeButton = within(dialog).getByRole("button", {
+      name: "Close experiment details",
+    });
+    expect(closeButton).toHaveFocus();
+
+    await user.tab();
+    expect(closeButton).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(closeButton).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
   it("shows loading, error, empty, and invalid states", () => {
     const onRetry = vi.fn();
     const { rerender } = render(
@@ -69,7 +98,7 @@ describe("ExperimentDashboard", () => {
 
     rerender(
       <ExperimentDashboard
-        dataState={{ status: "error", message: "The data source is unavailable." }}
+        dataState={{ status: "error", userMessage: "The data source is unavailable." }}
         onRetry={onRetry}
       />,
     );

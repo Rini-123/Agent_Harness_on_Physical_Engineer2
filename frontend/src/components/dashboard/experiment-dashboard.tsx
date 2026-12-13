@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   DataTable,
@@ -70,7 +70,7 @@ function validateState(dataState: DashboardDataState<unknown>): ValidatedState {
     case "loading":
       return { kind: "loading" };
     case "error":
-      return { kind: "error", message: dataState.message };
+      return { kind: "error", message: dataState.userMessage };
     case "empty":
       return { kind: "empty" };
     case "partial":
@@ -78,7 +78,7 @@ function validateState(dataState: DashboardDataState<unknown>): ValidatedState {
         ? {
             kind: "ready",
             data: dataState.data,
-            notice: dataState.notice,
+            notice: dataState.userNotice,
           }
         : { kind: "invalid" };
     case "success":
@@ -115,6 +115,10 @@ export function ExperimentDashboard({
     useState<ExperimentStatusFilter>("all");
   const [selectedExperiment, setSelectedExperiment] =
     useState<Experiment | null>(null);
+  const detailsTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const closeExperimentDetails = useCallback(() => {
+    setSelectedExperiment(null);
+  }, []);
 
   const validatedState = useMemo(() => validateState(dataState), [dataState]);
   const experiments =
@@ -199,7 +203,10 @@ export function ExperimentDashboard({
           <button
             type="button"
             className="details-button"
-            onClick={() => setSelectedExperiment(experiment)}
+            onClick={(event) => {
+              detailsTriggerRef.current = event.currentTarget;
+              setSelectedExperiment(experiment);
+            }}
             aria-label={`View details for ${experiment.id}`}
           >
             View details
@@ -385,7 +392,8 @@ export function ExperimentDashboard({
       {selectedExperiment ? (
         <ExperimentDetails
           experiment={selectedExperiment}
-          onClose={() => setSelectedExperiment(null)}
+          onClose={closeExperimentDetails}
+          returnFocusRef={detailsTriggerRef}
         />
       ) : null}
     </main>

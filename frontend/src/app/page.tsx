@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import ActiveSectionNav from "@/components/active-section-nav";
 import { EmptyState } from "@/components/dashboard-ui-states";
 
@@ -65,6 +66,7 @@ export default function Home() {
               <p className="eyebrow">PLE VANGUARD <span className="eyebrow-divider">/</span> DASHBOARD</p>
               <h1 id="page-title">Engineering overview<span>.</span></h1>
               <p className="intro-copy">A clear view of tasks, execution runs, evaluation, and verification.</p>
+              <Link className="experiments-demo-link" href="/experiments">Explore synthetic experiment demo</Link>
             </div>
             <div className="date-chip"><span className="date-icon" aria-hidden="true">◷</span><span>Awaiting workspace data</span></div>
           </section>
