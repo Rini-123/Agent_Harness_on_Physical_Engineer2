@@ -6,6 +6,7 @@ const navigation = [
   { name: "Evaluation", href: "#evaluation", mark: "04" },
   { name: "Failure Analysis", href: "#failures", mark: "05" },
   { name: "Artifacts & Verification", href: "#artifacts", mark: "06" },
+  { name: "Experiments", href: "/experiments", mark: "07" },
 ];
 
 const metrics = [

@@ -1,13 +1,16 @@
 ﻿# PLE Vanguard frontend
 
-The frontend is a Next.js App Router dashboard skeleton. It presents no benchmark results or fabricated operational metrics: unavailable values remain empty until a confirmed source supplies them.
+The frontend is a Next.js App Router dashboard. It presents no benchmark results or fabricated operational metrics: unavailable values remain empty until a confirmed source supplies them. The `/experiments` route uses a clearly labelled synthetic adapter for frontend development only.
 
 ## Current architecture
 
 - `src/app/layout.tsx` owns the document shell, Geist fonts, and metadata.
 - `src/app/page.tsx` is a server-rendered overview. It currently co-locates page composition and small presentational components (`SectionCard`, `EmptyState`) because the dashboard has one page and no interactive state.
+- `src/app/experiments/page.tsx` is a server-rendered route that passes a synthetic dashboard state to the interactive experiment component.
+- `src/components/dashboard/` contains reusable typed components for metric cards, status badges, search, filters, tables, and experiment details.
+- `src/data/demo-experiments.ts` and `src/lib/demo-experiment-adapter.ts` own the synthetic sample dataset. They are not an API contract and must not be used to represent official results.
 - `src/app/globals.css` contains shared colors, responsive layout, focus styling, and component presentation.
-- `src/lib/dashboard-state.ts` defines a provisional, generic UI state union. It is independent of backend schemas and is not yet wired to the static page.
+- `src/lib/dashboard-state.ts` defines a provisional, generic UI state union. The experiment dashboard consumes it for loading, error, empty, partial, and success states without assuming a backend schema.
 - There is no API client or backend integration. No URL, endpoint, request shape, or response type has been assumed.
 
 ## Dashboard sections
@@ -39,6 +42,19 @@ Do not begin integration until Yousuf and Rafi confirm the contract. Yousuf owns
 
 Do not add guessed endpoints or schemas. If synthetic fixtures are later used for layout work, label them visibly as synthetic and keep them out of real result views.
 
+## Experiment dashboard behavior
+
+The `/experiments` route is a static development view with synthetic records. It supports:
+
+- Search by experiment name or ID.
+- Status filtering with a clear-filter action.
+- Column sorting and five-record pagination.
+- Keyboard-accessible details panels.
+- Loading, error, empty, invalid-data, and partial-data state handling.
+- Responsive layouts and explicit synthetic-data labeling.
+
+The UI components accept typed props and do not make API calls. Replace the synthetic adapter only after Yousuf and Rafi approve a versioned contract.
+
 ## Run and validate locally
 
-From `frontend/`, run `pnpm dev` and open `http://localhost:3000`. Validate with `pnpm lint`, `pnpm exec tsc --noEmit`, and `pnpm build`.
+From `frontend/`, run `pnpm dev` and open `http://localhost:3000`. Validate with `pnpm test`, `pnpm lint`, `pnpm exec tsc --noEmit`, and `pnpm build`.
