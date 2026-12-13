@@ -1,13 +1,6 @@
-﻿import type { ReactNode } from "react";
-const navigation = [
-  { name: "Overview", href: "#overview", mark: "01" },
-  { name: "Tasks", href: "#tasks", mark: "02" },
-  { name: "Runs & Progress", href: "#runs", mark: "03" },
-  { name: "Evaluation", href: "#evaluation", mark: "04" },
-  { name: "Failure Analysis", href: "#failures", mark: "05" },
-  { name: "Artifacts & Verification", href: "#artifacts", mark: "06" },
-  { name: "Experiments", href: "/experiments", mark: "07" },
-];
+import type { ReactNode } from "react";
+import ActiveSectionNav from "@/components/active-section-nav";
+import { EmptyState } from "@/components/dashboard-ui-states";
 
 const metrics = [
   { label: "Total tasks", detail: "Task inventory" },
@@ -15,16 +8,6 @@ const metrics = [
   { label: "Evaluation score", detail: "Verified results" },
   { label: "Open failures", detail: "Failure reports" },
 ];
-
-function EmptyState({ title, children }: { title: string; children: string }) {
-  return (
-    <div className="empty-state" role="status">
-      <span className="empty-mark" aria-hidden="true">—</span>
-      <h4>{title}</h4>
-      <p>{children}</p>
-    </div>
-  );
-}
 
 function SectionCard({
   id,
@@ -61,13 +44,7 @@ export default function Home() {
         </a>
 
         <div className="workspace-label"><span className="workspace-pip" /> COMPETITION WORKSPACE</div>
-        <nav className="primary-nav" aria-label="Primary navigation">
-          {navigation.map((item, index) => (
-            <a key={item.href} href={item.href} className={`nav-link${index === 0 ? " is-active" : ""}`} aria-current={index === 0 ? "page" : undefined}>
-              <span className="nav-index">{item.mark}</span><span>{item.name}</span>
-            </a>
-          ))}
-        </nav>
+        <ActiveSectionNav />
 
         <div className="sidebar-bottom">
           <p className="eyebrow">CONNECTION</p>
