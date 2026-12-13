@@ -1,10 +1,11 @@
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useRef, type MouseEvent, type RefObject } from "react";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import type { Experiment } from "@/types/experiment";
 
 interface ExperimentDetailsProps {
   experiment: Experiment;
   onClose: () => void;
+  returnFocusRef: RefObject<HTMLButtonElement | null>;
 }
 
 function formatDate(value: string): string {
@@ -28,21 +29,63 @@ function formatDuration(value: number | null | undefined): string {
 export function ExperimentDetails({
   experiment,
   onClose,
+  returnFocusRef,
 }: ExperimentDetailsProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const returnFocusElement = returnFocusRef.current;
     closeButtonRef.current?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key !== "Tab") {
+        return;
+      }
+
+      const dialog = dialogRef.current;
+      if (!dialog) {
+        return;
+      }
+
+      const focusableElements = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      const activeIndex = focusableElements.findIndex(
+        (element) => element === document.activeElement,
+      );
+
+      if (!firstElement || !lastElement || activeIndex === -1) {
+        event.preventDefault();
+        (event.shiftKey ? lastElement : firstElement)?.focus();
+        return;
+      }
+
+      if (event.shiftKey && activeIndex === 0) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && activeIndex === focusableElements.length - 1) {
+        event.preventDefault();
+        firstElement.focus();
       }
     }
 
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      returnFocusElement?.focus();
+    };
+  }, [onClose, returnFocusRef]);
 
   function stopPropagation(event: MouseEvent<HTMLDivElement>) {
     event.stopPropagation();
@@ -51,6 +94,7 @@ export function ExperimentDetails({
   return (
     <div className="details-backdrop" onMouseDown={onClose}>
       <div
+        ref={dialogRef}
         className="details-panel"
         role="dialog"
         aria-modal="true"
