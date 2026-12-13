@@ -113,3 +113,40 @@ No approval is inferred from the merge of PR #2. The API requirements document c
 - [ ] Yousuf approves the API contract.
 - [ ] Rafi confirms backend/runtime behavior.
 - [ ] Frontend API integration begins only after both pending items are resolved.
+
+## Current merged frontend update (reviewed HEAD: 695a61988d9ad5ab4db6674da62fde6c46aa2f81)
+
+This section updates the foundation-era status above to reflect the frontend currently merged on `main`.
+
+### Routes and completed dashboard work
+
+- `/` is the engineering overview. Its six navigation sections remain Overview (`#overview`), Tasks (`#tasks`), Runs & Progress (`#runs`), Evaluation (`#evaluation`), Failure Analysis (`#failures`), and Artifacts & Verification (`#artifacts`).
+- `/experiments` is the Experiment Dashboard. It supports search by name or ID, status filtering, sortable columns, pagination, and an experiment details dialog.
+- The details dialog moves focus to its close button, contains Tab and Shift+Tab focus, closes with Escape, and restores focus to the trigger that opened it.
+- The experiment route gets records from the local demo fixture and labels them **SYNTHETIC DEMO DATA**. The listing also says these are not official competition results. Its records and calculated summaries must not be treated as operational metrics or benchmark results.
+
+### State and test coverage
+
+- Reusable `LoadingState`, `ErrorState`, `EmptyState`, and `PartialDataNotice` components are in `src/components/dashboard-ui-states.tsx`.
+- `DashboardDataState<T>` in `src/lib/dashboard-state.ts` is a provisional UI state union for loading, error, empty, partial, and success. It does not define a backend schema.
+- Vitest runs in jsdom with Testing Library; the package test command is `pnpm test`.
+- Source-level coverage in `experiment-dashboard.test.tsx` includes search, filtering, sorting, pagination, details dialog interactions and keyboard focus behavior, plus loading, error, empty, and invalid data states.
+- `data-table.test.tsx` covers sorting, pagination, and empty results. `metric-card.test.tsx` covers unavailable values.
+- The listed coverage is verified by inspecting tests; it does not assert that tests were run as part of this documentation update. No browser automation tests are present.
+
+### API and browser QA status
+
+Yousuf's API contract approval and Rafi's runtime/API confirmation remain pending. No API endpoint, DTO, response schema, authentication approach, or backend behavior is approved. The JSON transport helper is still disconnected from the dashboard.
+
+Browser-level testing was **not performed**. Responsive viewport checks at 390x844, 768x1024, 1024x768, and 1440x900 and field-list panel-width checks at 320px, 340px, and 360px remain pending. Existing jsdom tests do not verify rendered browser layout, actual scrolling, or visual focus behavior.
+
+### Milestone progress and PR history update
+
+The 15-18 December UX and experiment dashboard work is merged: responsive navigation and field-list refinements, shared anchor offsets, and the synthetic Experiment Dashboard with state-model and keyboard-accessibility fixes. Browser QA and API approvals remain outstanding.
+
+The original PR #2 and #3 records above are preserved. Additional merge records in local `main` history:
+
+- **PR #4 — Dashboard UX refinements:** merge commit `b0c88230c8c69ffb6e4282eaa4a39eb8b0af2b40`.
+- **PR #5 — Experiment state alignment and accessibility:** merge commit `695a61988d9ad5ab4db6674da62fde6c46aa2f81`.
+
+**Next work:** complete browser-level responsive and interaction QA when browser automation is available; obtain both API approvals before planning any live data integration.
