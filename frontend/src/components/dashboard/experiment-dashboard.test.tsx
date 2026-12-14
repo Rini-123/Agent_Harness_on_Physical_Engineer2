@@ -89,7 +89,8 @@ describe("ExperimentDashboard", () => {
     expect(trigger).toHaveFocus();
   });
 
-  it("shows loading, error, empty, partial, and invalid states", () => {
+  it("shows loading, error, empty, partial, and invalid states", async () => {
+    const user = userEvent.setup();
     const onRetry = vi.fn();
     const { rerender } = render(
       <ExperimentDashboard dataState={{ status: "loading" }} />,
@@ -108,6 +109,10 @@ describe("ExperimentDashboard", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "The data source is unavailable.",
     );
+
+    expect(onRetry).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
 
     rerender(
       <ExperimentDashboard dataState={{ status: "empty" }} />,
