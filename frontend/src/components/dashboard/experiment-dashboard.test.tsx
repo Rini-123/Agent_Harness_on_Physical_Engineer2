@@ -89,7 +89,7 @@ describe("ExperimentDashboard", () => {
     expect(trigger).toHaveFocus();
   });
 
-  it("shows loading, error, empty, and invalid states", () => {
+  it("shows loading, error, empty, partial, and invalid states", () => {
     const onRetry = vi.fn();
     const { rerender } = render(
       <ExperimentDashboard dataState={{ status: "loading" }} />,
@@ -98,7 +98,10 @@ describe("ExperimentDashboard", () => {
 
     rerender(
       <ExperimentDashboard
-        dataState={{ status: "error", userMessage: "The data source is unavailable." }}
+        dataState={{
+          status: "error",
+          userMessage: "The data source is unavailable.",
+        }}
         onRetry={onRetry}
       />,
     );
@@ -110,6 +113,19 @@ describe("ExperimentDashboard", () => {
       <ExperimentDashboard dataState={{ status: "empty" }} />,
     );
     expect(screen.getByText("No experiments available")).toBeInTheDocument();
+
+    rerender(
+      <ExperimentDashboard
+        dataState={{
+          status: "partial",
+          data: demoExperiments,
+          userNotice: "Some experiment records may be missing.",
+        }}
+      />,
+    );
+    expect(
+      screen.getByText("Some experiment records may be missing."),
+    ).toBeInTheDocument();
 
     rerender(
       <ExperimentDashboard
