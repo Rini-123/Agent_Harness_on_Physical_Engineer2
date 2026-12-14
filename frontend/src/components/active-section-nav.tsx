@@ -11,6 +11,11 @@ const navigation = [
   { name: "Artifacts & Verification", href: "#artifacts", mark: "06" },
 ];
 
+type SectionVisibility = {
+  isVisible: boolean;
+  top: number;
+};
+
 export default function ActiveSectionNav() {
   const [activeSection, setActiveSection] = useState("overview");
   const navigatedSection = useRef<string | null>(null);
@@ -19,61 +24,137 @@ export default function ActiveSectionNav() {
     const sections = navigation
       .map((item) => document.querySelector(item.href))
       .filter((section): section is Element => section !== null);
+    const sectionVisibility = new Map<Element, SectionVisibility>(
+      sections.map((section) => [section, { isVisible: false, top: 0 }]),
+    );
     let observer: IntersectionObserver | undefined;
+    let observerInset: number | undefined;
+    let scrollFrame = 0;
 
-    const observeSections = () => {
-      observer?.disconnect();
-      const inset = Math.min(100, Math.round(window.innerHeight * 0.1));
-      observer = new IntersectionObserver(
-        (entries) => {
-          const navigatedTarget = navigatedSection.current
-            ? document.getElementById(navigatedSection.current)
-            : null;
-          if (navigatedTarget) {
-            const bounds = navigatedTarget.getBoundingClientRect();
-            if (bounds.bottom > 0 && bounds.top < window.innerHeight) {
-              return;
-            }
-            navigatedSection.current = null;
-          }
+    const getActivationInset = () => Math.min(100, Math.round(window.innerHeight * 0.1));
 
-          const visibleSections = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-          if (visibleSections[0]) {
-            setActiveSection(visibleSections[0].target.id);
-          }
-        },
-        {
-          rootMargin: `-${inset}px 0px -${inset}px 0px`,
-          threshold: [0, 0.25, 0.5, 0.75, 1],
-        },
-      );
+    const updateActiveSection = () => {
+      const inset = getActivationInset();
+      const visibleBottom = window.innerHeight - inset;
 
-      sections.forEach((section) => observer?.observe(section));
-    };
+      sections.forEach((section) => {
+        const bounds = section.getBoundingClientRect();
+        const overviewHasScrolledPastTop =
+          section.id === "overview" && bounds.top < 0;
+        sectionVisibility.set(section, {
+          isVisible:
+            !overviewHasScrolledPastTop &&
+            bounds.bottom > inset &&
+            bounds.top < visibleBottom,
+          top: bounds.top,
+        });
+      });
 
-    const clearNavigationSelectionWhenOffscreen = () => {
       const navigatedTarget = navigatedSection.current
         ? document.getElementById(navigatedSection.current)
         : null;
-      if (!navigatedTarget) {
+      if (navigatedTarget) {
+        const bounds = navigatedTarget.getBoundingClientRect();
+        const targetRemainsVisible =
+          bounds.height <= window.innerHeight &&
+          bounds.bottom > inset &&
+          bounds.top < visibleBottom;
+        if (targetRemainsVisible) {
+          return;
+        }
+        navigatedSection.current = null;
+      }
+
+      const visibleCandidate = sections.reduce<Element | null>((candidate, section) => {
+        const visibility = sectionVisibility.get(section);
+        if (!visibility?.isVisible) {
+          return candidate;
+        }
+        if (!candidate) {
+          return section;
+        }
+
+        const candidateVisibility = sectionVisibility.get(candidate);
+        return candidateVisibility &&
+          Math.abs(visibility.top - inset) < Math.abs(candidateVisibility.top - inset)
+          ? section
+          : candidate;
+      }, null);
+
+      const finalSection = sections[sections.length - 1];
+      const finalVisibility = finalSection ? sectionVisibility.get(finalSection) : null;
+      const documentHeight = document.documentElement.scrollHeight;
+      const atDocumentEnd =
+        documentHeight > window.innerHeight &&
+        window.scrollY + window.innerHeight >= documentHeight - 2;
+      const nearestCandidate =
+        visibleCandidate ??
+        sections
+          .filter(
+            (section) =>
+              section.id !== "overview" ||
+              section.getBoundingClientRect().top >= -inset,
+          )
+          .reduce<Element | null>((candidate, section) => {
+            const sectionBounds = section.getBoundingClientRect();
+            const candidateBounds = candidate?.getBoundingClientRect();
+            const sectionDistance = Math.max(
+              sectionBounds.top - inset,
+              inset - sectionBounds.bottom,
+              0,
+            );
+            const candidateDistance = candidateBounds
+              ? Math.max(
+                  candidateBounds.top - inset,
+                  inset - candidateBounds.bottom,
+                  0,
+                )
+              : Number.POSITIVE_INFINITY;
+            return sectionDistance < candidateDistance ? section : candidate;
+          }, null);
+      const activeCandidate =
+        atDocumentEnd && finalVisibility?.isVisible ? finalSection : nearestCandidate;
+
+      if (activeCandidate) {
+        setActiveSection((current) =>
+          current === activeCandidate.id ? current : activeCandidate.id,
+        );
+      }
+    };
+
+    const observeSections = () => {
+      const inset = getActivationInset();
+      if (observer && observerInset === inset) {
+        updateActiveSection();
         return;
       }
 
-      const bounds = navigatedTarget.getBoundingClientRect();
-      if (bounds.bottom <= 0 || bounds.top >= window.innerHeight) {
-        navigatedSection.current = null;
-      }
+      observer?.disconnect();
+      observerInset = inset;
+      observer = new IntersectionObserver(() => updateActiveSection(), {
+        rootMargin: "-" + inset + "px 0px -" + inset + "px 0px",
+        threshold: [0, 0.25, 0.5, 0.75, 1],
+      });
+      sections.forEach((section) => observer?.observe(section));
+      updateActiveSection();
+    };
+
+    const scheduleActiveSectionUpdate = () => {
+      if (scrollFrame) return;
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = 0;
+        updateActiveSection();
+      });
     };
 
     observeSections();
     window.addEventListener("resize", observeSections);
-    window.addEventListener("scroll", clearNavigationSelectionWhenOffscreen, { passive: true });
+    window.addEventListener("scroll", scheduleActiveSectionUpdate, { passive: true });
 
     return () => {
       window.removeEventListener("resize", observeSections);
-      window.removeEventListener("scroll", clearNavigationSelectionWhenOffscreen);
+      window.removeEventListener("scroll", scheduleActiveSectionUpdate);
+      if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
       observer?.disconnect();
     };
   }, []);
@@ -87,7 +168,7 @@ export default function ActiveSectionNav() {
           <a
             key={item.href}
             href={item.href}
-            className={`nav-link${isActive ? " is-active" : ""}`}
+            className={"nav-link" + (isActive ? " is-active" : "")}
             aria-current={isActive ? "location" : undefined}
             onClick={() => {
               const sectionId = item.href.slice(1);
