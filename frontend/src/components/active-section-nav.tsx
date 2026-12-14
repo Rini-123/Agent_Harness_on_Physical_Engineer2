@@ -34,8 +34,13 @@ export default function ActiveSectionNav() {
 
       sections.forEach((section) => {
         const bounds = section.getBoundingClientRect();
+        const overviewHasPassedActivationLine =
+          section.id === "overview" && bounds.top < -inset;
         sectionVisibility.set(section, {
-          isVisible: bounds.bottom > inset && bounds.top < visibleBottom,
+          isVisible:
+            !overviewHasPassedActivationLine &&
+            bounds.bottom > inset &&
+            bounds.top < visibleBottom,
           top: bounds.top,
         });
       });
@@ -45,13 +50,17 @@ export default function ActiveSectionNav() {
         : null;
       if (navigatedTarget) {
         const bounds = navigatedTarget.getBoundingClientRect();
-        if (bounds.bottom > 0 && bounds.top < window.innerHeight) {
+        const isVisibleNavigationTarget =
+          bounds.height <= window.innerHeight &&
+          bounds.bottom > inset &&
+          bounds.top < visibleBottom;
+        if (isVisibleNavigationTarget) {
           return;
         }
         navigatedSection.current = null;
       }
 
-      const activeCandidate = sections.reduce<Element | null>((candidate, section) => {
+      const visibleCandidate = sections.reduce<Element | null>((candidate, section) => {
         const visibility = sectionVisibility.get(section);
         if (!visibility?.isVisible) {
           return candidate;
@@ -72,6 +81,41 @@ export default function ActiveSectionNav() {
 
         return candidate;
       }, null);
+      const finalSection = sections.at(-1);
+      const finalSectionVisibility = finalSection
+        ? sectionVisibility.get(finalSection)
+        : null;
+      const documentHeight = document.documentElement.scrollHeight;
+      const isAtDocumentEnd =
+        documentHeight > window.innerHeight &&
+        window.scrollY + window.innerHeight >= documentHeight - 2;
+      const nearestCandidate =
+        visibleCandidate ??
+        sections
+          .filter(
+            (section) =>
+              section.id !== "overview" ||
+              section.getBoundingClientRect().top >= -inset,
+          )
+          .reduce<Element | null>((candidate, section) => {
+            const sectionBounds = section.getBoundingClientRect();
+            const candidateBounds = candidate?.getBoundingClientRect();
+            const sectionDistance = Math.max(
+              sectionBounds.top - inset,
+              inset - sectionBounds.bottom,
+              0,
+            );
+            const candidateDistance = candidateBounds
+              ? Math.max(candidateBounds.top - inset, inset - candidateBounds.bottom, 0)
+              : Number.POSITIVE_INFINITY;
+            return sectionDistance < candidateDistance ? section : candidate;
+          }, null);
+      const activeCandidate =
+        isAtDocumentEnd &&
+        finalSectionVisibility?.isVisible &&
+        Math.abs(finalSectionVisibility.top - inset) <= window.innerHeight * 0.25
+          ? finalSection
+          : nearestCandidate;
 
       if (activeCandidate) {
         setActiveSection((current) =>
