@@ -70,7 +70,7 @@ function validateState(dataState: DashboardDataState<unknown>): ValidatedState {
     case "loading":
       return { kind: "loading" };
     case "error":
-      return { kind: "error", message: dataState.message };
+      return { kind: "error", message: dataState.userMessage };
     case "empty":
       return { kind: "empty" };
     case "partial":
@@ -78,7 +78,7 @@ function validateState(dataState: DashboardDataState<unknown>): ValidatedState {
         ? {
             kind: "ready",
             data: dataState.data,
-            notice: dataState.notice,
+            notice: dataState.userNotice,
           }
         : { kind: "invalid" };
     case "success":
