@@ -1,3 +1,4 @@
+
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -54,10 +55,52 @@ describe("ExperimentDashboard", () => {
     expect(
       screen.getByRole("dialog", { name: "Retrieval sanity" }),
     ).toBeInTheDocument();
+
     await user.click(
       screen.getByRole("button", { name: "Close experiment details" }),
     );
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("shows no-results feedback and resets pagination when search or filters change", async () => {
+    const user = userEvent.setup();
+    render(
+      <ExperimentDashboard
+        dataState={{ status: "success", data: demoExperiments }}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByText("Page 2 of 3")).toBeInTheDocument();
+
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Experiment status" }),
+      "failed",
+    );
+
+    expect(screen.getByText("Page 1 of 1")).toBeInTheDocument();
+
+    const search = screen.getByRole("searchbox", {
+      name: "Search experiments",
+    });
+    await user.type(search, "no-such-experiment");
+
+    expect(screen.getByText("No experiments match")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Try a different search or clear the selected status filter.",
+      ),
+    ).toBeInTheDocument();
+
+    const emptyState = screen.getByRole("status");
+    await user.click(
+      within(emptyState).getByRole("button", {
+        name: "Clear search and filters",
+      }),
+    );
+
+    expect(screen.queryByText("No experiments match")).not.toBeInTheDocument();
+    expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
   });
 
   it("contains dialog focus, closes with Escape, and restores focus to its trigger", async () => {
