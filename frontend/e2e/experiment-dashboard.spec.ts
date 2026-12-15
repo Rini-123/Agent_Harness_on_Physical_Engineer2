@@ -1,0 +1,121 @@
+import { expect, test } from "@playwright/test";
+
+test("experiment dashboard loads and filters records", async ({ page }) => {
+  await page.goto("/experiments");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Experiment dashboard." }),
+  ).toBeVisible();
+  await expect(page.getByText("SYNTHETIC DEMO DATA")).toBeVisible();
+
+  const search = page.getByRole("searchbox", {
+    name: "Search experiments",
+  });
+  const statusFilter = page.getByRole("combobox", {
+    name: "Experiment status",
+  });
+  const table = page.getByRole("table", {
+    name: "Synthetic experiment list",
+  });
+
+  await search.fill("EXP-101");
+  await expect(table.getByText("EXP-101")).toBeVisible();
+  await expect(table.getByText("EXP-102")).toHaveCount(0);
+  await expect(page.getByText("Page 1 of 1")).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Clear search experiments" })
+    .click();
+  await statusFilter.selectOption("failed");
+  await expect(table.getByText("EXP-103")).toBeVisible();
+  await expect(table.getByText("EXP-109")).toBeVisible();
+  await expect(table.getByText("EXP-101")).toHaveCount(0);
+  await expect(page.getByText("Page 1 of 1")).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Clear experiment status" })
+    .click();
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expect(page.getByText("Page 2 of 3")).toBeVisible();
+
+  await page.getByRole("button", { name: "Previous page" }).click();
+  await expect(page.getByText("Page 1 of 3")).toBeVisible();
+
+  await page.getByRole("button", { name: "Next page" }).click();
+  await statusFilter.selectOption("failed");
+  await expect(page.getByText("Page 1 of 1")).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Clear experiment status" })
+    .click();
+  await page.getByRole("button", { name: "Next page" }).click();
+  await search.fill("EXP-101");
+  await expect(page.getByText("Page 1 of 1")).toBeVisible();
+});
+
+test("experiment details dialog contains keyboard focus", async ({ page }) => {
+  await page.goto("/experiments");
+
+  const trigger = page.getByRole("button", {
+    name: "View details for EXP-101",
+  });
+  await trigger.click();
+
+  const dialog = page.getByRole("dialog", { name: "Vision baseline" });
+  const closeButton = dialog.getByRole("button", {
+    name: "Close experiment details",
+  });
+
+  await expect(dialog).toBeVisible();
+  await expect(closeButton).toBeFocused();
+
+  await page.keyboard.press("Tab");
+  await expect(closeButton).toBeFocused();
+
+  await page.keyboard.press("Shift+Tab");
+  await expect(closeButton).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test("experiment dashboard remains usable at a mobile viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/experiments");
+
+  const search = page.getByRole("searchbox", {
+    name: "Search experiments",
+  });
+  const statusFilter = page.getByRole("combobox", {
+    name: "Experiment status",
+  });
+  const table = page.getByRole("table", {
+    name: "Synthetic experiment list",
+  });
+
+  await expect(search).toBeVisible();
+  await expect(statusFilter).toBeVisible();
+  await search.fill("EXP-101");
+  await statusFilter.selectOption("completed");
+  await expect(table.getByText("EXP-101")).toBeVisible();
+
+  const documentWidth = await page.evaluate(
+    () => document.documentElement.scrollWidth,
+  );
+  expect(documentWidth).toBeLessThanOrEqual(390);
+
+  const tableScrollContainer = table.locator("..");
+  const tableDimensions = await tableScrollContainer.evaluate((element) => ({
+    clientWidth: element.clientWidth,
+    scrollWidth: element.scrollWidth,
+    overflowX: getComputedStyle(element).overflowX,
+  }));
+
+  expect(tableDimensions.scrollWidth).toBeGreaterThan(
+    tableDimensions.clientWidth,
+  );
+  expect(tableDimensions.overflowX).toBe("auto");
+});
