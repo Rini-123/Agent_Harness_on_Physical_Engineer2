@@ -73,7 +73,7 @@ Validation for these changes:
 - `pnpm build` - PASS
 - `git diff --check` - PASS
 
-**Browser verification status:** Playwright Chromium E2E coverage is now present in `e2e/active-section-nav.spec.ts` and `e2e/smoke.spec.ts`. The active-navigation test covers 390x844, 768x1024, 1024x768, and 1440x900; smoke tests verify the main dashboard and the synthetic-data label on `/experiments`. The six E2E tests passed in the recorded verification run. Field-list container-width checks at 320px, 340px, and 360px remain unverified.
+**Browser verification status:** Playwright Chromium E2E coverage is now present in `e2e/active-section-nav.spec.ts` and `e2e/smoke.spec.ts`. The active-navigation test covers 390x844, 768x1024, 1024x768, and 1440x900; smoke tests verify the main dashboard and the synthetic-data label on `/experiments`. The six E2E tests passed in the recorded verification run. The field-list responsive test covers 320px, 340px, and 360px container widths; all three focused checks and the full nine-test E2E suite passed in the recorded verification run.
 
 API integration remains blocked pending Yousuf's API contract approval and Rafi's runtime/API confirmation.
 
@@ -138,7 +138,7 @@ This section updates the foundation-era status above to reflect the frontend cur
 
 Yousuf's API contract approval and Rafi's runtime/API confirmation remain pending. No API endpoint, DTO, response schema, authentication approach, or backend behavior is approved. The JSON transport helper is still disconnected from the dashboard.
 
-Playwright Chromium E2E tests cover active navigation at 390x844, 768x1024, 1024x768, and 1440x900, main dashboard content visibility, and the synthetic-data label on `/experiments`. All six tests passed in the recorded verification run. Field-list panel-width checks at 320px, 340px, and 360px remain pending. These tests do not establish cross-browser coverage or verify every visual layout detail.
+Playwright Chromium E2E tests cover active navigation at 390x844, 768x1024, 1024x768, and 1440x900, main dashboard content visibility, and the synthetic-data label on `/experiments`. All six tests passed in the recorded verification run. Field-list panel-width checks at 320px, 340px, and 360px passed in the recorded responsive E2E run. These tests do not establish cross-browser coverage or verify every visual layout detail.
 
 ### Milestone progress and PR history update
 
@@ -149,4 +149,4 @@ The original PR #2 and #3 records above are preserved. Additional merge records 
 - **PR #4 — Dashboard UX refinements:** merge commit `b0c88230c8c69ffb6e4282eaa4a39eb8b0af2b40`.
 - **PR #5 — Experiment state alignment and accessibility:** merge commit `695a61988d9ad5ab4db6674da62fde6c46aa2f81`.
 
-**Next work:** complete the remaining field-list panel-width QA at 320px, 340px, and 360px; obtain both API approvals before planning any live data integration.
+**Next work:** review the draft figure specification in `docs/figure-draft-specification.md` and continue figure planning using synthetic fixture data only; obtain both API approvals before planning any live data integration.
