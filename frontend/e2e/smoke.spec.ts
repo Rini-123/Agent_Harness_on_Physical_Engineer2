@@ -20,5 +20,7 @@ test("experiments route displays its synthetic-data label", async ({ page }) => 
   await expect(
     page.getByRole("heading", { level: 1 }),
   ).toContainText("Experiment dashboard");
-  await expect(page.getByText("SYNTHETIC DEMO DATA")).toBeVisible();
+  await expect(
+    page.getByText("SYNTHETIC DEMO DATA", { exact: true }),
+  ).toBeVisible();
 });

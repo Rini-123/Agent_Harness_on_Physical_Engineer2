@@ -138,15 +138,97 @@ This section updates the foundation-era status above to reflect the frontend cur
 
 Yousuf's API contract approval and Rafi's runtime/API confirmation remain pending. No API endpoint, DTO, response schema, authentication approach, or backend behavior is approved. The JSON transport helper is still disconnected from the dashboard.
 
-Playwright Chromium E2E tests cover active navigation at 390x844, 768x1024, 1024x768, and 1440x900, main dashboard content visibility, and the synthetic-data label on `/experiments`. All six tests passed in the recorded verification run. Field-list panel-width checks at 320px, 340px, and 360px passed in the recorded responsive E2E run. These tests do not establish cross-browser coverage or verify every visual layout detail.
+Playwright Chromium E2E tests cover active navigation at 390x844, 768x1024, 1024x768, and 1440x900, main dashboard content visibility, and the synthetic-data label on `/experiments`. The earlier recorded run passed six tests. The latest local Task 19 verification passed all nine E2E tests; these latest changes are still uncommitted and unmerged. Field-list panel-width checks at 320px, 340px, and 360px passed in the recorded responsive E2E run. These tests do not establish cross-browser coverage or verify every visual layout detail.
 
 ### Milestone progress and PR history update
 
-The 15-18 December UX and experiment dashboard work is merged: responsive navigation and field-list refinements, shared anchor offsets, and the synthetic Experiment Dashboard with state-model and keyboard-accessibility fixes. Browser QA and API approvals remain outstanding.
+Previously merged UX work includes responsive field-list refinements, shared anchor offsets, and the earlier synthetic Experiment Dashboard foundation. The latest Task 19 navigation/dashboard updates and synthetic figure implementation are local changes and have not yet been merged. Local Chromium E2E browser QA has passed nine tests. API approvals remain outstanding.
 
 The original PR #2 and #3 records above are preserved. Additional merge records in local `main` history:
 
 - **PR #4 — Dashboard UX refinements:** merge commit `b0c88230c8c69ffb6e4282eaa4a39eb8b0af2b40`.
 - **PR #5 — Experiment state alignment and accessibility:** merge commit `695a61988d9ad5ab4db6674da62fde6c46aa2f81`.
 
-**Next work:** review the draft figure specification in `docs/figure-draft-specification.md` and continue figure planning using synthetic fixture data only; obtain both API approvals before planning any live data integration.
+**Next work:** Review the completed synthetic figure drafts and obtain feedback. Keep live API integration blocked until Yousuf approves the API contract and Rafi confirms runtime/API behavior.
+
+## Task 19 — Frontend status, progress, artifacts, and verification (15 December 2026)
+
+**Status:** Implementation and local verification completed. Changes are currently uncommitted and have not been merged.
+
+### Completed work
+
+- Updated the main dashboard with distinct Tasks, Runs & Progress, Evaluation, Failure Analysis, Artifacts, and Verification sections.
+- Added seven primary navigation links: Overview, Tasks, Runs & Progress, Evaluation, Failure Analysis, Artifacts, and Verification. Artifacts and Verification have separate navigation targets.
+- Verified active-section navigation across multiple viewport sizes.
+- Added and maintained navigation tests for multiple viewport sizes.
+- Updated the IntersectionObserver test setup.
+- Kept dashboard content independent of unapproved backend data.
+- Preserved the synthetic-data warning on `/experiments`.
+
+### Browser and quality verification
+
+The following checks passed on the current local working tree:
+
+- `pnpm lint` — PASS
+- `pnpm exec tsc --noEmit` — PASS
+- `pnpm exec vitest run` — PASS (33 tests across 7 test files)
+- `pnpm build` — PASS
+- `pnpm exec playwright test e2e/active-section-nav.spec.ts --project=chromium --workers=1` — PASS (4 viewport tests)
+- `pnpm exec playwright test --project=chromium --workers=1` — PASS (9 E2E tests)
+
+Responsive navigation was verified at 390px, 768px, 1024px, and 1440px. Field-list responsiveness was verified at 320px, 340px, and 360px.
+
+### API integration status
+
+API integration remains pending. Yousuf's API contract approval and Rafi's runtime/API confirmation are still required. No endpoints, DTOs, or response schemas have been assumed or implemented.
+
+### Git status
+
+The Task 19 implementation is currently local and uncommitted. The validation results above apply to this working tree and must not be interpreted as a merged release.
+
+## Evaluation Results & Failure Analysis — Synthetic Figure Drafts (16 December 2026)
+
+**Status:** Figure implementation, automated verification, and browser visual verification completed locally. Changes are uncommitted and unmerged.
+
+### Implemented figures
+
+Added two synthetic-data figures to `/experiments`, after the summary metric cards and before the experiment listing.
+
+1. **Figure 01 — Experiment Status Distribution**
+   - Dynamically counts queued, running, completed, failed, and cancelled experiment records.
+   - Uses the validated experiment dataset.
+
+2. **Figure 02 — Experiment Duration Comparison**
+   - Displays finite, non-negative duration values.
+   - Excludes missing, null, negative, and invalid duration values.
+   - Missing durations are not treated as zero.
+   - Duration labels are displayed in seconds.
+
+### Data integrity and presentation
+
+- Both figures are explicitly labelled as synthetic demo data, not official competition results.
+- No official evaluation scores, model accuracy, benchmark results, token usage, API costs, or unsupported failure categories have been fabricated.
+- Model/dataset grouping was deferred because the current fixture does not provide meaningful repeated groups.
+- Figures use the complete validated experiment dataset and are independent of table search and filtering.
+- Accessible figure descriptions and responsive CSS have been added.
+- No chart dependency was introduced.
+
+### Verification
+
+The following checks passed on the current local working tree:
+
+- `pnpm lint` — PASS
+- `pnpm exec tsc --noEmit` — PASS
+- `pnpm exec vitest run` — PASS (33 tests across 7 test files)
+- `pnpm build` — PASS
+- `/experiments` — included in the successful static production build.
+
+**Browser verification:** PASS. `/experiments` was visually inspected in Chrome at desktop and 390px mobile viewport. Both figures rendered correctly, with the mobile layout stacking the figures vertically.
+
+### API integration status
+
+Yousuf's API contract approval and Rafi's runtime/API confirmation remain pending. The synthetic figures do not connect to live competition data. No API endpoint, DTO, or response schema has been assumed.
+
+### Git status
+
+The figure implementation and this documentation update are local changes. They have not been committed, pushed, or merged.

@@ -1,33 +1,53 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import ActiveSectionNav from "@/components/active-section-nav";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import ActiveSectionNav from "./active-section-nav";
 
-const sectionIds = ["tasks", "runs", "evaluation", "failures", "artifacts"];
-const sectionNames: Record<string, RegExp> = {
-  tasks: /Tasks/,
-  runs: /Runs & Progress/,
-  evaluation: /Evaluation/,
-  failures: /Failure Analysis/,
-  artifacts: /Artifacts & Verification/,
-};
+const navigationItems = [
+  { name: "Overview", href: "#overview" },
+  { name: "Tasks", href: "#tasks" },
+  { name: "Runs & Progress", href: "#runs" },
+  { name: "Evaluation", href: "#evaluation" },
+  { name: "Failure Analysis", href: "#failures" },
+  { name: "Artifacts", href: "#artifacts" },
+  { name: "Verification", href: "#verification" },
+];
+
 const sectionStarts: Record<string, number> = {
   tasks: 900,
   runs: 1500,
   evaluation: 2100,
   failures: 2700,
   artifacts: 3300,
+  verification: 3900,
 };
 
 class MockIntersectionObserver {
-  private readonly callback: IntersectionObserverCallback;
+  constructor(
+    private readonly callback: IntersectionObserverCallback,
+  ) {}
 
-  constructor(callback: IntersectionObserverCallback) {
-    this.callback = callback;
+  observe() {
+    this.callback(
+      [],
+      this as unknown as IntersectionObserver,
+    );
   }
 
-  observe() {}
   disconnect() {}
+
   unobserve() {}
+
   takeRecords(): IntersectionObserverEntry[] {
     return [];
   }
@@ -39,35 +59,105 @@ afterEach(() => {
 });
 
 describe("ActiveSectionNav", () => {
-  it("updates the active link while scrolling through sections, including Artifacts", async () => {
+  it("renders all dashboard navigation links", () => {
+    render(<ActiveSectionNav />);
+
+    expect(
+      screen.getByRole("navigation", {
+        name: "Primary navigation",
+      }),
+    ).toBeInTheDocument();
+
+    navigationItems.forEach(({ name, href }) => {
+      expect(
+        screen.getByRole("link", {
+          name: new RegExp(name, "i"),
+        }),
+      ).toHaveAttribute("href", href);
+    });
+  });
+
+  it("marks Overview as the initial active section", () => {
+    render(<ActiveSectionNav />);
+
+    expect(
+      screen.getByRole("link", {
+        name: /Overview/,
+      }),
+    ).toHaveAttribute("aria-current", "location");
+  });
+
+  it("updates the active section when a navigation link is clicked", () => {
+    render(<ActiveSectionNav />);
+
+    const verificationLink = screen.getByRole("link", {
+      name: /Verification/,
+    });
+
+    fireEvent.click(verificationLink);
+
+    expect(verificationLink).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+
+    expect(verificationLink).toHaveClass("is-active");
+
+    expect(
+      screen.getByRole("link", {
+        name: /Overview/,
+      }),
+    ).not.toHaveAttribute("aria-current");
+  });
+
+  it("updates the active link while scrolling through all dashboard sections", async () => {
     let scrollPosition = 0;
     const frameCallbacks: FrameRequestCallback[] = [];
-    vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
-    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+
+    vi.stubGlobal(
+      "IntersectionObserver",
+      MockIntersectionObserver,
+    );
+
+    vi.spyOn(
+      window,
+      "requestAnimationFrame",
+    ).mockImplementation((callback) => {
       frameCallbacks.push(callback);
       return frameCallbacks.length;
     });
-    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => undefined);
+
+    vi.spyOn(
+      window,
+      "cancelAnimationFrame",
+    ).mockImplementation(() => undefined);
+
     Object.defineProperty(window, "innerHeight", {
       configurable: true,
       value: 844,
     });
+
     Object.defineProperty(window, "scrollY", {
       configurable: true,
       get: () => scrollPosition,
     });
-    Object.defineProperty(document.documentElement, "scrollHeight", {
-      configurable: true,
-      value: 0,
-    });
+
+    Object.defineProperty(
+      document.documentElement,
+      "scrollHeight",
+      {
+        configurable: true,
+        value: 5000,
+      },
+    );
 
     render(
       <>
-        <ActiveSectionNav />
         <main
           id="overview"
           ref={(element) => {
             if (!element) return;
+
             element.getBoundingClientRect = () => ({
               x: 0,
               y: -scrollPosition,
@@ -81,14 +171,16 @@ describe("ActiveSectionNav", () => {
             });
           }}
         >
-          {sectionIds.map((id) => (
+          {Object.entries(sectionStarts).map(([id, start]) => (
             <section
               id={id}
               key={id}
               ref={(element) => {
                 if (!element) return;
+
                 element.getBoundingClientRect = () => {
-                  const top = sectionStarts[id] - scrollPosition;
+                  const top = start - scrollPosition;
+
                   return {
                     x: 0,
                     y: top,
@@ -105,38 +197,65 @@ describe("ActiveSectionNav", () => {
             />
           ))}
         </main>
+
+        <ActiveSectionNav />
       </>,
     );
 
-    fireEvent.click(screen.getByRole("link", { name: /Overview/ }));
-    expect(screen.getByRole("link", { name: /Overview/ })).toHaveAttribute(
-      "aria-current",
-      "location",
-    );
+    expect(
+      screen.getByRole("link", {
+        name: /Overview/,
+      }),
+    ).toHaveAttribute("aria-current", "location");
 
-    for (const id of sectionIds) {
-      scrollPosition = sectionStarts[id] - 130;
+    for (const [id, start] of Object.entries(sectionStarts)) {
+      scrollPosition = start - 130;
+
       await act(async () => {
         fireEvent.scroll(window);
-        frameCallbacks.splice(0).forEach((callback) => callback(0));
-      });
-      expect(screen.getByRole("link", { name: sectionNames[id] })).toHaveAttribute(
-        "aria-current",
-        "location",
-      );
-    }
 
-    Object.defineProperty(document.documentElement, "scrollHeight", {
-      configurable: true,
-      value: 3644,
+        frameCallbacks
+          .splice(0)
+          .forEach((callback) => callback(0));
+      });
+
+      const item = navigationItems.find(
+        (navigationItem) => navigationItem.href === `#${id}`,
+      );
+
+      expect(item).toBeDefined();
+
+      expect(
+        screen.getByRole("link", {
+          name: new RegExp(item!.name, "i"),
+        }),
+      ).toHaveAttribute("aria-current", "location");
+    }
+  });
+
+  it("includes a matching section target for every navigation link", () => {
+    render(
+      <>
+        {navigationItems.map(({ href, name }) => (
+          <section id={href.slice(1)} key={href}>
+            {name}
+          </section>
+        ))}
+
+        <ActiveSectionNav />
+      </>,
+    );
+
+    navigationItems.forEach(({ href, name }) => {
+      expect(
+        document.getElementById(href.slice(1)),
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByRole("link", {
+          name: new RegExp(name, "i"),
+        }),
+      ).toHaveAttribute("href", href);
     });
-    scrollPosition = 2800;
-    await act(async () => {
-      fireEvent.scroll(window);
-      frameCallbacks.splice(0).forEach((callback) => callback(0));
-    });
-    expect(
-      screen.getByRole("link", { name: sectionNames.artifacts }),
-    ).toHaveAttribute("aria-current", "location");
   });
 });

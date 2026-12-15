@@ -7,6 +7,7 @@ import {
   type DataTableColumn,
 } from "@/components/dashboard/data-table";
 import { ExperimentDetails } from "@/components/dashboard/experiment-details";
+import { ExperimentFigures } from "@/components/dashboard/experiment-figures";
 import { FilterPanel } from "@/components/dashboard/filter-panel";
 import { MetricCard } from "@/components/dashboard/metric-card";
 import { SearchInput } from "@/components/dashboard/search-input";
@@ -116,11 +117,13 @@ export function ExperimentDashboard({
   const [selectedExperiment, setSelectedExperiment] =
     useState<Experiment | null>(null);
   const detailsTriggerRef = useRef<HTMLButtonElement | null>(null);
+
   const closeExperimentDetails = useCallback(() => {
     setSelectedExperiment(null);
   }, []);
 
   const validatedState = useMemo(() => validateState(dataState), [dataState]);
+
   const experiments =
     validatedState.kind === "ready"
       ? validatedState.data
@@ -134,6 +137,7 @@ export function ExperimentDashboard({
         normalizedQuery.length === 0 ||
         experiment.name.toLowerCase().includes(normalizedQuery) ||
         experiment.id.toLowerCase().includes(normalizedQuery);
+
       const matchesStatus =
         statusFilter === "all" || experiment.status === statusFilter;
 
@@ -191,8 +195,7 @@ export function ExperimentDashboard({
         id: "duration",
         header: "Duration",
         accessor: (experiment) => experiment.durationMs ?? null,
-        render: (experiment) =>
-          formatDuration(experiment.durationMs),
+        render: (experiment) => formatDuration(experiment.durationMs),
         sortable: true,
       },
       {
@@ -293,6 +296,7 @@ export function ExperimentDashboard({
               Search, filter, sort, and inspect synthetic experiment records.
             </p>
           </div>
+
           <div className="experiment-header-actions">
             <span className="demo-label">SYNTHETIC DEMO DATA</span>
             <Link href="/">← Overview</Link>
@@ -305,7 +309,10 @@ export function ExperimentDashboard({
           </div>
         ) : null}
 
-        <section className="metric-grid" aria-label="Synthetic experiment summary">
+        <section
+          className="metric-grid"
+          aria-label="Synthetic experiment summary"
+        >
           <MetricCard
             label="Demo experiments"
             value={metricValues.total}
@@ -328,7 +335,12 @@ export function ExperimentDashboard({
           />
         </section>
 
-        <section className="experiment-table-section" aria-labelledby="experiment-table-title">
+        <ExperimentFigures experiments={experiments} />
+
+        <section
+          className="experiment-table-section"
+          aria-labelledby="experiment-table-title"
+        >
           <div className="section-heading">
             <div>
               <p className="eyebrow">SYNTHETIC DATASET</p>
@@ -347,6 +359,7 @@ export function ExperimentDashboard({
               placeholder="Search by name or ID"
               onChange={setQuery}
             />
+
             <FilterPanel
               id="experiment-status"
               label="Experiment status"
@@ -356,6 +369,7 @@ export function ExperimentDashboard({
               onChange={setStatusFilter}
               onClear={() => setStatusFilter("all")}
             />
+
             <button
               type="button"
               className="clear-all-button"

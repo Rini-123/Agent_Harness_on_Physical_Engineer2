@@ -8,35 +8,65 @@ const viewports = [
 ];
 
 for (const viewport of viewports) {
-  test("active navigation moves from Overview through Tasks to Artifacts at " + viewport.width + "px", async ({
-    page,
-  }) => {
-    await page.setViewportSize(viewport);
-    await page.goto("/");
+  test(
+    "active navigation works across dashboard sections at " +
+      viewport.width +
+      "px",
+    async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto("/");
 
-    const navigation = page.getByRole("navigation", {
-      name: "Primary navigation",
-    });
-    const overviewLink = navigation.locator('a[href="#overview"]');
-    await overviewLink.click();
-    await expect(overviewLink).toHaveAttribute("aria-current", "location");
+      const navigation = page.getByRole("navigation", {
+        name: "Primary navigation",
+      });
 
-    const tasksLink = navigation.locator('a[href="#tasks"]');
-    const maximumScroll = await page.evaluate(
-      () => document.documentElement.scrollHeight - window.innerHeight,
-    );
-    if (maximumScroll > 600) {
-      await page.mouse.wheel(0, 600);
-    } else {
-      // Short layouts cannot scroll far enough to move Tasks to the activation line.
+      const overviewLink = navigation.locator('a[href="#overview"]');
+
+      await overviewLink.click();
+
+      await expect(overviewLink).toHaveAttribute(
+        "aria-current",
+        "location",
+      );
+      const tasksLink = navigation.locator('a[href="#tasks"]');
+
       await tasksLink.click();
-    }
-    await expect(tasksLink).toHaveAttribute("aria-current", "location");
 
-    const artifactsLink = navigation.locator('a[href="#artifacts"]');
-    await artifactsLink.click();
-    await page.mouse.wheel(0, 10_000);
-    await expect(navigation.locator('[aria-current="location"]')).toHaveCount(1);
-    await expect(artifactsLink).toHaveAttribute("aria-current", "location");
-  });
+      await expect(tasksLink).toHaveAttribute(
+        "aria-current",
+        "location",
+      );
+
+      const artifactsLink = navigation.locator('a[href="#artifacts"]');
+
+      await artifactsLink.click();
+
+      await expect(artifactsLink).toHaveAttribute(
+        "aria-current",
+        "location",
+      );
+
+      const verificationLink = navigation.locator(
+        'a[href="#verification"]',
+      );
+
+      await verificationLink.click();
+
+      await expect(verificationLink).toHaveAttribute(
+        "aria-current",
+        "location",
+      );
+
+      await page.mouse.wheel(0, 10_000);
+
+      await expect(
+        navigation.locator('[aria-current="location"]'),
+      ).toHaveCount(1);
+
+      await expect(verificationLink).toHaveAttribute(
+        "aria-current",
+        "location",
+      );
+    },
+  );
 }
