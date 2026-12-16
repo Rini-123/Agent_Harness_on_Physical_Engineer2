@@ -105,7 +105,7 @@ No approval is inferred from the merge of PR #2. The API requirements document c
 
 ## Handover checklist
 
-- [x] Six dashboard sections and responsive navigation are present.
+- [x] Seven dashboard navigation targets and responsive navigation are present.
 - [x] Reusable loading, error, empty, and partial-data UI patterns are available.
 - [x] Dashboard state model and disconnected API transport boundary are documented.
 - [x] Lint, TypeScript, and production build checks passed.
@@ -232,3 +232,102 @@ Yousuf's API contract approval and Rafi's runtime/API confirmation remain pendin
 ### Git status
 
 The figure implementation and this documentation update are local changes. They have not been committed, pushed, or merged.
+
+## Current QA & Handover Update (17 December 2026)
+
+**Status:** Frontend section audits and responsive QA completed locally. The latest QA changes and documentation update are not committed or merged.
+
+### Dashboard sections and navigation
+
+The main dashboard currently exposes seven navigation targets:
+
+1. Overview (`#overview`)
+2. Tasks (`#tasks`)
+3. Runs & Progress (`#runs`)
+4. Evaluation (`#evaluation`)
+5. Failure Analysis (`#failures`)
+6. Artifacts (`#artifacts`)
+7. Verification (`#verification`)
+
+Artifacts and Verification are separate sections. Earlier references to six navigation targets or a combined Artifacts & Verification section describe the previous dashboard structure and are superseded by this update.
+
+### Task 20 — Evaluation and Failure Analysis audit
+
+- Confirmed the Evaluation section displays an appropriate empty state when approved evaluation results are unavailable.
+- Confirmed the Failure Analysis section displays an appropriate empty state when failure reports from a confirmed source are unavailable.
+- Added page-level tests for both sections.
+- No official scores, failure metrics, or unverified results were introduced.
+
+### Task 21 — Artifacts and Verification audit
+
+- Confirmed the Artifacts section communicates that no verified artifacts are currently available.
+- Confirmed the Verification section communicates that no confirmed verification records are currently available.
+- Added page-level tests for both sections.
+- No fabricated artifact references or verification evidence were introduced.
+
+### Responsive and usability QA
+
+Added `e2e/dashboard-responsive.spec.ts` with Chromium checks at:
+
+- 320 × 800
+- 390 × 844
+- 768 × 1024
+- 1024 × 768
+- 1440 × 900
+
+The tests verify the dashboard heading, primary navigation, visibility of all seven sections, and absence of horizontal document overflow.
+
+### Latest local verification results
+
+The following checks passed on the local working tree:
+
+- `pnpm lint` — PASS
+- `pnpm exec tsc --noEmit` — PASS
+- `pnpm exec vitest run` — PASS (37 tests across 8 test files)
+- `pnpm exec playwright test --project=chromium --workers=1` — PASS (14 E2E tests)
+- `pnpm build` — PASS
+- `git diff --check` — PASS
+
+The Playwright suite includes active navigation, dashboard responsiveness, field-list responsiveness, and dashboard/experiment smoke tests.
+
+These results document local verification. They do not imply that the latest test files or documentation have been merged.
+
+### PR #11 — Active navigation regression coverage
+
+- **Pull request:** https://github.com/superscienceandtech/Agent_Harness_on_Physical_Engineer2/pull/11
+- **Title:** `test(frontend): cover scroll-based active navigation`
+- **Status:** Merged into `main`.
+- **Merge commit:** `32f2b0592d1bd75d49dfcd2a2da587afbe19e7e9`
+- **Scope:** Added browser regression coverage for scroll-based active navigation and navigation to the final dashboard section.
+
+### Current local Git status
+
+At the time the QA changes were prepared, the local `main` branch was synchronized with `upstream/main`. Two additional test files are untracked:
+
+- `e2e/dashboard-responsive.spec.ts`
+- `src/app/page.test.tsx`
+
+The two files contain the five new dashboard responsive browser checks and four dashboard section empty-state tests, respectively. They have not been committed, pushed, or merged.
+
+### API integration gate — unchanged
+
+API integration remains blocked until both conditions are met:
+
+- Yousuf approves the API contract.
+- Rafi confirms backend/runtime availability and behavior.
+
+No endpoint, DTO, response schema, authentication behavior, or live data source is assumed. Keep synthetic experiment data visibly labelled and separate from official competition results.
+
+### Handover checklist
+
+- [x] Seven dashboard navigation targets are present.
+- [x] Evaluation and Failure Analysis empty states are audited and tested.
+- [x] Artifacts and Verification empty states are audited and tested.
+- [x] Responsive dashboard checks pass at five viewport sizes.
+- [x] Unit tests, browser tests, lint, TypeScript, and production build pass locally.
+- [x] PR #11 navigation regression coverage is merged.
+- [ ] Latest local test files are reviewed and included in an authorized commit/PR.
+- [x] Handover documentation update is reviewed.
+- [ ] Yousuf approves the API contract.
+- [ ] Rafi confirms backend/runtime behavior.
+- [ ] Live API integration begins only after both approvals.
