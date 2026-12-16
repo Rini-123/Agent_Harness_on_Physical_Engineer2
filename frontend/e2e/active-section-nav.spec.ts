@@ -21,13 +21,8 @@ for (const viewport of viewports) {
         name: "Primary navigation",
       });
 
-      const overviewLink = navigation.locator(
-        'a[href="#overview"]',
-      );
-
-      const tasksLink = navigation.locator(
-        'a[href="#tasks"]',
-      );
+      const overviewLink = navigation.locator('a[href="#overview"]');
+      const tasksLink = navigation.locator('a[href="#tasks"]');
 
       await overviewLink.click();
 
@@ -43,7 +38,7 @@ for (const viewport of viewports) {
         "location",
       );
 
-      // Regression: scrolling from Overview should activate Tasks.
+      // Verify scrolling from Overview activates Tasks.
       await overviewLink.click();
 
       await expect(overviewLink).toHaveAttribute(
@@ -51,33 +46,9 @@ for (const viewport of viewports) {
         "location",
       );
 
-      const sectionSelector =
-        "#overview, #tasks, #runs, #evaluation, " +
-        "#failures, #artifacts, #verification";
-
-      const sectionPositions = await page
-        .locator(sectionSelector)
-        .evaluateAll((sections) =>
-          sections.map((section) => {
-            const bounds = section.getBoundingClientRect();
-
-            return {
-              id: section.id,
-              top: Math.round(bounds.top),
-              bottom: Math.round(bounds.bottom),
-              height: Math.round(bounds.height),
-            };
-          }),
-        );
-
-      console.log("Before scroll:", sectionPositions);
-
       const tasksPosition = await page
         .locator("#tasks")
-        .evaluate(
-          (section) =>
-            section.getBoundingClientRect().top,
-        );
+        .evaluate((section) => section.getBoundingClientRect().top);
 
       const activationOffset = Math.min(
         100,
@@ -89,7 +60,7 @@ for (const viewport of viewports) {
         Math.round(tasksPosition - activationOffset),
       );
 
-      // Keep the scroll away from the document-end activation rule.
+      // Avoid triggering document-end activation during this check.
       const maxSafeScrollDistance = await page.evaluate(
         () =>
           Math.max(
@@ -105,38 +76,7 @@ for (const viewport of viewports) {
         maxSafeScrollDistance,
       );
 
-      console.log("Scroll distance:", scrollDistance);
-
       await page.mouse.wheel(0, scrollDistance);
-
-      await page.waitForTimeout(300);
-
-      const afterScroll = await page.evaluate(() => ({
-        scrollY: window.scrollY,
-        sections: Array.from(
-          document.querySelectorAll(
-            "#overview, #tasks, #runs, #evaluation, " +
-              "#failures, #artifacts, #verification",
-          ),
-        ).map((section) => ({
-          id: section.id,
-          top: Math.round(
-            section.getBoundingClientRect().top,
-          ),
-          bottom: Math.round(
-            section.getBoundingClientRect().bottom,
-          ),
-        })),
-      }));
-
-      console.log("After scroll:", afterScroll);
-
-      console.log(
-        "Active link:",
-        await navigation
-          .locator('[aria-current="location"]')
-          .getAttribute("href"),
-      );
 
       await expect(tasksLink).toHaveAttribute(
         "aria-current",
