@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment Results</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 24px; background: #f7f9fc; color: #1a1a2e; }
+  h1 { margin-bottom: 4px; }
+  .note { background: #fff3cd; padding: 10px; border-radius: 8px; margin: 12px 0; }
+  input { padding: 8px; width: 260px; margin-bottom: 12px; }
+  table { border-collapse: collapse; width: 100%; background: white; }
+  th, td { border: 1px solid #ccd; padding: 8px; text-align: left; }
+  th { background: #dfe8f7; }
+  .wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>Experiment Results</h1>
+<p>Source: 05_experiments/experiment_index.csv</p>
+<div class="note">Rows marked SYNTHETIC are pretend practice data, not real results.</div>
+<input id="filter" placeholder="Type to filter rows...">
+<div class="wrap">
+<table>
+  <thead>
+    <tr><th>Run ID</th><th>Date</th><th>Model</th><th>Tasks</th><th>Passed</th><th>Runtime (s)</th><th>Status</th></tr>
+  </thead>
+  <tbody id="rows"></tbody>
+</table>
+</div>
+<script>
+  // Copy rows from experiment_index.csv here
+  var data = [
+    ["EXAMPLE-001","2026-12-22","Model A",5,3,120,"SYNTHETIC"],
+    ["EXAMPLE-002","2026-12-22","Model B",5,3,95,"SYNTHETIC"]
+  ];
+  var body = document.getElementById("rows");
+  function draw(text) {
+    body.innerHTML = "";
+    data.forEach(function (row) {
+      var line = row.join(" ").toLowerCase();
+      if (line.indexOf(text.toLowerCase()) === -1) return;
+      var tr = document.createElement("tr");
+      row.forEach(function (cell) {
+        var td = document.createElement("td");
+        td.textContent = cell;
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  }
+  document.getElementById("filter").addEventListener("input", function (e) { draw(e.target.value); });
+  draw("");
+</script>
+</body>
+</html>

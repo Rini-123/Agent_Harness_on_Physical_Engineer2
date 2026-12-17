@@ -1,0 +1,3 @@
+run_id,date,model,tasks,passed,runtime_s,status
+EXAMPLE-001,2026-12-22,Model A,5,3,120,SYNTHETIC
+EXAMPLE-002,2026-12-22,Model B,5,3,95,SYNTHETIC
