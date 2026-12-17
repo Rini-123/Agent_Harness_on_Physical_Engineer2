@@ -16,6 +16,12 @@ describe("ExperimentDashboard", () => {
 
     expect(screen.getByText("SYNTHETIC DEMO DATA")).toBeInTheDocument();
     expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: "Experiment status distribution",
+      }),
+    ).toBeInTheDocument();
 
     const search = screen.getByRole("searchbox", {
       name: "Search experiments",

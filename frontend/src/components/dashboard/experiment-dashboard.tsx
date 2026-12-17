@@ -11,6 +11,7 @@ import { FilterPanel } from "@/components/dashboard/filter-panel";
 import { MetricCard } from "@/components/dashboard/metric-card";
 import { SearchInput } from "@/components/dashboard/search-input";
 import { StatusBadge } from "@/components/dashboard/status-badge";
+import { ExperimentStatusFigure } from "@/components/dashboard/experiment-status-figure";
 import type { DashboardDataState } from "@/lib/dashboard-state";
 import { isExperimentArray } from "@/lib/experiment-validation";
 import {
@@ -327,6 +328,8 @@ export function ExperimentDashboard({
             detail="Synthetic failed status"
           />
         </section>
+
+        <ExperimentStatusFigure experiments={experiments} />
 
         <section className="experiment-table-section" aria-labelledby="experiment-table-title">
           <div className="section-heading">

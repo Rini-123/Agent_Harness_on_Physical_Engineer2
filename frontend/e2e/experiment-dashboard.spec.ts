@@ -6,7 +6,23 @@ test("experiment dashboard loads and filters records", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Experiment dashboard." }),
   ).toBeVisible();
-  await expect(page.getByText("SYNTHETIC DEMO DATA")).toBeVisible();
+  await expect(
+    page.getByText("SYNTHETIC DEMO DATA", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: "Experiment status distribution",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      "SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS",
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("list", { name: "Status counts" }),
+  ).toBeVisible();
 
   const search = page.getByRole("searchbox", {
     name: "Search experiments",
@@ -98,6 +114,17 @@ test("experiment dashboard remains usable at a mobile viewport", async ({
 
   await expect(search).toBeVisible();
   await expect(statusFilter).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: "Experiment status distribution",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      "SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS",
+    ),
+  ).toBeVisible();
   await search.fill("EXP-101");
   await statusFilter.selectOption("completed");
   await expect(table.getByText("EXP-101")).toBeVisible();
