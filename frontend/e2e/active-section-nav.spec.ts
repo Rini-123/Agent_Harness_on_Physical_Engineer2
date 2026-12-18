@@ -118,3 +118,49 @@ for (const viewport of viewports) {
     },
   );
 }
+
+test("dashboard navigation supports keyboard interaction and visible focus", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  const navigation = page.getByRole("navigation", {
+    name: "Primary navigation",
+  });
+
+  const overviewLink = navigation.locator('a[href="#overview"]');
+  const tasksLink = navigation.locator('a[href="#tasks"]');
+
+  const brandLink = page.getByRole("link", {
+    name: "PLE Vanguard home",
+  });
+
+  await page.keyboard.press("Tab");
+  await expect(brandLink).toBeFocused();
+
+  await page.keyboard.press("Tab");
+  await expect(overviewLink).toBeFocused();
+
+  await page.keyboard.press("Tab");
+  await expect(tasksLink).toBeFocused();
+
+  const focusStyles = await tasksLink.evaluate((element) => {
+    const styles = window.getComputedStyle(element);
+    return {
+      outlineStyle: styles.outlineStyle,
+      outlineWidth: styles.outlineWidth,
+    };
+  });
+
+  expect(focusStyles.outlineStyle).not.toBe("none");
+  expect(focusStyles.outlineWidth).not.toBe("0px");
+
+  await page.keyboard.press("Enter");
+
+  await expect(tasksLink).toHaveAttribute(
+    "aria-current",
+    "location",
+  );
+});
