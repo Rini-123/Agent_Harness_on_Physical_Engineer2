@@ -331,3 +331,58 @@ No endpoint, DTO, response schema, authentication behavior, or live data source 
 - [ ] Yousuf approves the API contract.
 - [ ] Rafi confirms backend/runtime behavior.
 - [ ] Live API integration begins only after both approvals.
+
+## Final Frontend QA & Merge Reconciliation (19 December 2026)
+
+**Status:** QA changes merged into `main`; documentation reconciliation pending review.
+
+### PR #12 — Final QA Coverage & Handover
+
+- **Status:** Merged.
+- **Commit:** `9e95ba0`
+- Added dashboard empty-state tests.
+- Added responsive dashboard browser tests.
+- Updated frontend handover documentation.
+
+### PR #15 — Responsive UX & Cross-browser Accessibility
+
+- **Status:** Merged.
+- **Merge commit:** `3730b702bfaff31a79754d3812aa3f949ffecdf9`
+- Added keyboard navigation regression coverage.
+- Improved responsive navigation touch targets.
+- Improved topbar and breadcrumb wrapping on narrow screens.
+- Enabled Firefox and WebKit Playwright projects alongside Chromium.
+
+### Final verification results
+
+- `pnpm lint` — PASS
+- `pnpm exec tsc --noEmit` — PASS
+- `pnpm exec vitest run` — PASS (37 tests across 8 files)
+- `pnpm exec playwright test --workers=1` — PASS (45 tests across Chromium, Firefox, and WebKit)
+- `pnpm build` — PASS
+
+### Git status
+
+- Local `main` synchronized with `upstream/main`.
+- Latest commit: `3730b70`.
+- Working tree clean at the time of this update.
+
+### Remaining dependency
+
+Live API integration remains blocked pending:
+
+1. Yousuf's approval of the API contract.
+2. Rafi's confirmation of backend/runtime availability and behavior.
+
+No unapproved API endpoints, DTOs, response schemas, or live competition data have been introduced.
+
+### Handover checklist
+
+- [x] PR #12 final QA coverage merged.
+- [x] PR #15 responsive UX and accessibility improvements merged.
+- [x] Cross-browser Playwright coverage enabled.
+- [x] Unit tests, browser tests, lint, TypeScript, and production build passed.
+- [x] Main branch synchronized with upstream.
+- [ ] API contract approval received.
+- [ ] Backend/runtime confirmation received.
+- [ ] Live API integration authorized.
