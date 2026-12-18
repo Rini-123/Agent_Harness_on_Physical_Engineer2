@@ -67,4 +67,21 @@ describe("Dashboard section empty states", () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it("shows an empty state when task data is unavailable", () => {
+    render(<Home />);
+
+    expect(screen.getByRole("heading", { name: "Task monitoring" })).toBeInTheDocument();
+    expect(screen.getByText("No task data yet")).toBeInTheDocument();
+    expect(screen.getByText("Task identity and status will appear when an approved data source is connected.")).toBeInTheDocument();
+  });
+
+  it("shows an empty state when run data is unavailable", () => {
+    render(<Home />);
+
+    expect(screen.getByRole("heading", { name: "Execution progress" })).toBeInTheDocument();
+    expect(screen.getByText("No run data yet")).toBeInTheDocument();
+    expect(screen.getByText("Execution lifecycle and progress information will appear when confirmed run data is available.")).toBeInTheDocument();
+  });
+
 });
