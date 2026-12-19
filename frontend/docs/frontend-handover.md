@@ -645,3 +645,85 @@ Useful ideas identified:
 - [ ] Any selected follow-up improvements require a separate implementation and regression review.
 
 **API integration gate — unchanged:** Live API integration remains blocked until Yousuf approves the API contract and base URLs, and Rafi confirms backend/runtime availability and behavior.
+
+## Task 36 — Selective Visualization Improvements & Browser QA — 20 December 2026
+
+**Status:** Selective review, E2E implementation, and full frontend verification completed locally. The new browser test file is not yet committed or pushed.
+
+### Integration branch review and decisions
+
+Reviewed `integration/frontend-approved-changes` against the current `main` implementation.
+
+- Reviewed the proposed experiment status figure, dashboard changes, CSS, component tests, and browser tests.
+- Confirmed that the current `main` implementation already provides experiment status distribution and duration comparison figures.
+- Retained both existing figures rather than introducing a duplicate status figure or dropping duration comparison.
+- Did not copy the integration branch dashboard or CSS changes because they did not preserve the latest shared dashboard UI-state implementation.
+- Kept the current synthetic-data warning and existing experiment dashboard behavior unchanged.
+
+### New browser-level regression coverage
+
+Added `frontend/e2e/experiment-dashboard.spec.ts` with two tests:
+
+1. **Search, filtering, and pagination**
+   - Searches for experiment `EXP-101`.
+   - Verifies that unrelated results such as `EXP-102` are excluded.
+   - Clears search and filters by failed status.
+   - Verifies the expected failed experiment records.
+   - Checks next/previous pagination.
+   - Confirms changing the filter resets pagination.
+
+2. **Mobile table scrolling**
+   - Checks the experiment table at a 390 × 844 viewport.
+   - Verifies that horizontal overflow is contained within `.table-scroll`.
+   - Confirms the table scroll container uses `overflow-x: auto`.
+   - Confirms the document itself does not overflow horizontally.
+
+Sequential keyboard input is used for the search interaction to ensure reliable React state updates across browser engines.
+
+### Full cross-browser verification
+
+The complete Playwright suite passed:
+
+- `pnpm exec playwright test` — PASS (84 tests).
+- Chromium — 28/28 passed.
+- Firefox — 28/28 passed.
+- WebKit — 28/28 passed.
+
+The new experiment search/filter/pagination and mobile table-scrolling tests passed in all three browser projects.
+
+### Unit and production verification
+
+- `pnpm exec vitest run` — PASS (40 tests across 8 files).
+- `pnpm lint` — PASS.
+- `pnpm exec tsc --noEmit` — PASS.
+- `pnpm build` — PASS.
+- `git diff --check` — PASS.
+
+Vitest emitted an informational jsdom environment performance notice. It did not cause test failures.
+
+### Git status
+
+- Working branch: `main`.
+- Local `main` was synchronized with `upstream/main` at the start of this task.
+- New untracked file: `frontend/e2e/experiment-dashboard.spec.ts`.
+- No production source files were changed for this task.
+- The new E2E test and this documentation update are not yet committed or pushed.
+
+### Task outcome
+
+- [x] Reviewed the integration branch and identified compatible improvements.
+- [x] Preserved the existing status and duration figures.
+- [x] Added browser-level search, filtering, and pagination regression coverage.
+- [x] Added mobile table horizontal-scrolling coverage.
+- [x] Full Playwright suite passed across Chromium, Firefox, and WebKit (84 tests).
+- [x] Vitest, ESLint, TypeScript, production build, and whitespace checks passed.
+- [ ] Review and commit the new E2E test and handover documentation through the authorized Git workflow.
+
+### API integration gate — unchanged
+
+Live API integration remains blocked until both conditions are met:
+
+1. Yousuf approves the API contract and base URLs.
+2. Rafi confirms backend/runtime availability and behavior.
+
+No unapproved endpoint, DTO, response schema, authentication behavior, or live competition data has been introduced. The experiment dashboard continues to use clearly labelled synthetic demo data.
