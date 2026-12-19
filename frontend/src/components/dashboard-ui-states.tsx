@@ -37,7 +37,7 @@ export function EmptyState({
   children: ReactNode;
 }) {
   return (
-    <div className="empty-state" role="status">
+    <div className="empty-state">
       <span className="empty-mark" aria-hidden="true">—</span>
       <h4>{title}</h4>
       <p>{children}</p>

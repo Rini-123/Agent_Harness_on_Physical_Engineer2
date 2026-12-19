@@ -36,17 +36,24 @@ describe("Dashboard UI states", () => {
     );
   });
 
-  it("renders an informative empty state", () => {
-    render(
+  it("renders an informative empty state without a live announcement", () => {
+    const { container } = render(
       <EmptyState title="No task data yet">
         Tasks will appear when a confirmed data source is connected.
       </EmptyState>,
     );
 
-    expect(screen.getByRole("status")).toHaveTextContent("No task data yet");
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Tasks will appear when a confirmed data source is connected.",
-    );
+    expect(
+      screen.getByRole("heading", { name: "No task data yet" }),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByText(
+        "Tasks will appear when a confirmed data source is connected.",
+      ),
+    ).toBeInTheDocument();
+
+    expect(container.querySelector('[role="status"]')).not.toBeInTheDocument();
   });
 
   it("renders a partial-data notice as a status message", () => {
