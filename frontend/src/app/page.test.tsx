@@ -84,4 +84,41 @@ describe("Dashboard section empty states", () => {
     expect(screen.getByText("Execution lifecycle and progress information will appear when confirmed run data is available.")).toBeInTheDocument();
   });
 
+  it("preserves dashboard landmark and heading hierarchy", () => {
+    render(<Home />);
+
+    expect(screen.getByRole("main")).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Dashboard summary" }),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Engineering overview.",
+      }),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: "Monitor your project",
+      }),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("heading", {
+        level: 3,
+        name: "Task monitoring",
+      }),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("heading", {
+        level: 4,
+        name: "No task data yet",
+      }),
+    ).toBeInTheDocument();
+  });
+
 });
