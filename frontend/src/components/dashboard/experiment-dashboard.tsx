@@ -3,6 +3,11 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "@/components/dashboard-ui-states";
+import {
   DataTable,
   type DataTableColumn,
 } from "@/components/dashboard/data-table";
@@ -70,10 +75,13 @@ function validateState(dataState: DashboardDataState<unknown>): ValidatedState {
   switch (dataState.status) {
     case "loading":
       return { kind: "loading" };
+
     case "error":
       return { kind: "error", message: dataState.userMessage };
+
     case "empty":
       return { kind: "empty" };
+
     case "partial":
       return isExperimentArray(dataState.data)
         ? {
@@ -82,29 +90,12 @@ function validateState(dataState: DashboardDataState<unknown>): ValidatedState {
             notice: dataState.userNotice,
           }
         : { kind: "invalid" };
+
     case "success":
       return isExperimentArray(dataState.data)
         ? { kind: "ready", data: dataState.data }
         : { kind: "invalid" };
   }
-}
-
-function StateMessage({
-  title,
-  children,
-  action,
-}: {
-  title: string;
-  children: string;
-  action?: React.ReactNode;
-}) {
-  return (
-    <div className="experiment-state" role="status">
-      <strong>{title}</strong>
-      <p>{children}</p>
-      {action}
-    </div>
-  );
 }
 
 export function ExperimentDashboard({
@@ -116,13 +107,17 @@ export function ExperimentDashboard({
     useState<ExperimentStatusFilter>("all");
   const [selectedExperiment, setSelectedExperiment] =
     useState<Experiment | null>(null);
+
   const detailsTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const closeExperimentDetails = useCallback(() => {
     setSelectedExperiment(null);
   }, []);
 
-  const validatedState = useMemo(() => validateState(dataState), [dataState]);
+  const validatedState = useMemo(
+    () => validateState(dataState),
+    [dataState],
+  );
 
   const experiments =
     validatedState.kind === "ready"
@@ -229,9 +224,7 @@ export function ExperimentDashboard({
     return (
       <main className="experiment-page">
         <div className="experiment-container">
-          <StateMessage title="Loading experiments">
-            Loading the synthetic experiment dataset.
-          </StateMessage>
+          <LoadingState label="Loading experiments" />
         </div>
       </main>
     );
@@ -241,15 +234,20 @@ export function ExperimentDashboard({
     return (
       <main className="experiment-page">
         <div className="experiment-container">
-          <div className="experiment-state experiment-state-error" role="alert">
-            <strong>Unable to load experiments</strong>
-            <p>{validatedState.message}</p>
-            {onRetry ? (
-              <button type="button" onClick={onRetry}>
-                Try again
-              </button>
-            ) : null}
-          </div>
+          <ErrorState
+            state={{
+              status: "error",
+              userMessage: validatedState.message,
+            }}
+            title="Unable to load experiments"
+            action={
+              onRetry ? (
+                <button type="button" onClick={onRetry}>
+                  Try again
+                </button>
+              ) : undefined
+            }
+          />
         </div>
       </main>
     );
@@ -259,13 +257,14 @@ export function ExperimentDashboard({
     return (
       <main className="experiment-page">
         <div className="experiment-container">
-          <div className="experiment-state experiment-state-error" role="alert">
-            <strong>Invalid experiment data</strong>
-            <p>
-              The experiment dataset is incomplete or uses an unsupported
-              format.
-            </p>
-          </div>
+          <ErrorState
+            state={{
+              status: "error",
+              userMessage:
+                "The experiment dataset is incomplete or uses an unsupported format.",
+            }}
+            title="Invalid experiment data"
+          />
         </div>
       </main>
     );
@@ -275,9 +274,9 @@ export function ExperimentDashboard({
     return (
       <main className="experiment-page">
         <div className="experiment-container">
-          <StateMessage title="No experiments available">
+          <EmptyState title="No experiments available">
             No experiment records are available for this view.
-          </StateMessage>
+          </EmptyState>
         </div>
       </main>
     );

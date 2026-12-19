@@ -175,7 +175,41 @@ h4 { margin: 0 0 5px; color: #bec9cd; font-size: 10px; font-weight: 550; }
 .dashboard-state-partial { border-color: #514631; background: #171611; }
 .dashboard-state-partial .dashboard-state-mark { border-color: #695936; color: #d8b979; }
 .dashboard-state-partial h4 { color: #d5c394; }
+.dashboard-state-action {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
 
+.dashboard-state-action button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #121a20;
+  color: #bfcbce;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.dashboard-state-action button:hover {
+  border-color: #52656d;
+}
+
+.dashboard-state-action button:focus-visible {
+  outline: 2px solid #8db8c5;
+  outline-offset: 3px;
+}
+
+.experiment-container > .empty-state {
+  min-height: 240px;
+  margin-top: 0;
+  padding: 28px;
+  border-style: solid;
+  border-radius: 8px;
+  background: var(--surface);
+}
 /* Keep summary content readable on narrow tablet columns and small screens. */
 .metric-foot { flex-wrap: wrap; }
 @media (min-width: 700px) {
