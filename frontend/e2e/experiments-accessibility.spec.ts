@@ -17,6 +17,14 @@ test("experiment details dialog supports keyboard focus management", async ({
   });
 
   await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute("aria-modal", "true");
+  await expect(dialog).toHaveAttribute(
+    "aria-describedby",
+    "experiment-details-description",
+  );
+  await expect(
+    page.locator("#experiment-details-description"),
+  ).toBeVisible();
 
   const closeButton = dialog.getByRole("button", {
     name: "Close experiment details",
