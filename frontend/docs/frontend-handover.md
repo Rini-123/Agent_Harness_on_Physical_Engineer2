@@ -598,3 +598,50 @@ Vitest reported a jsdom performance notice; no test failures occurred.
 - [ ] Live API integration authorized.
 
 **Conclusion:** Frontend is QA-ready. This does not indicate production API integration or official competition data readiness.
+
+## Task 35 — Riyad's Experiment Visualization Review — 19 December 2026
+
+**Status:** Contribution review and integration audit completed. No changes from the reviewed integration branch have been merged as part of this task.
+
+### Contributor verification
+
+GitHub commit history confirms relevant experiment-dashboard contributions by Zahidul Hussain Riyad (`Zahidul-Hussain-Riyad`):
+
+- `7e70174` — `feat(frontend): add experiment dashboard` (13 December 2026).
+- `286f8de` — `merge: integrate remote changes with experiment dashboard` (13 December 2026).
+- `5a3d803` — `fix(frontend): align experiment dashboard state types` (14 December 2026).
+
+The GitHub author and committer records for these commits identify Riyad's account. This verifies his contribution to the experiment-dashboard work; it does not establish authorship of every commit on the separately reviewed integration branch.
+
+### Integration branch review
+
+Reviewed branch: `integration/frontend-approved-changes`
+
+The comparison against `main` showed that the branch had diverged from the current main history. Its changes included a separate experiment status figure component, associated tests, dashboard changes, and CSS updates.
+
+Useful ideas identified:
+- Dynamic counts for the five supported experiment statuses.
+- Accessible figure labelling.
+- Responsive presentation, including a single-column mobile layout.
+- Additional component and browser test coverage.
+- A synthetic-data warning placed close to the figure.
+
+### Integration findings and decision
+
+- The reviewed branch's dashboard implementation did not preserve the existing experiment duration comparison figure.
+- It did not incorporate the latest shared dashboard loading, error, and empty-state components from `main`.
+- Directly merging the diverged branch could regress already-integrated dashboard behavior.
+- The current `main` implementation retains both the status distribution and duration comparison figures, with shared dashboard UI states.
+
+**Decision:** Do not merge the integration branch directly. Preserve the current `main` implementation and selectively consider compatible accessibility, responsive-layout, and test improvements without dropping existing functionality.
+
+### Task outcome
+
+- [x] Relevant Riyad experiment-dashboard commits verified.
+- [x] Integration branch reviewed against `main`.
+- [x] Existing figure functionality and shared UI-state differences identified.
+- [x] Direct branch merge not recommended.
+- [x] No unverified official competition data or visualization metrics introduced.
+- [ ] Any selected follow-up improvements require a separate implementation and regression review.
+
+**API integration gate — unchanged:** Live API integration remains blocked until Yousuf approves the API contract and base URLs, and Rafi confirms backend/runtime availability and behavior.
